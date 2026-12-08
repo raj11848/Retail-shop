@@ -1,0 +1,41 @@
+# Render Blueprint: one web service (API + app) and one PostgreSQL database.
+# In Render: New > Blueprint, pick this repository, then fill in the values marked "sync: false".
+databases:
+  - name: retail-db
+    databaseName: retail
+    user: retail
+    plan: free          # free databases expire after 30 days; choose a paid plan for real use
+    region: singapore
+
+services:
+  - type: web
+    name: retail-shop
+    runtime: docker
+    plan: free          # free services sleep when idle and take about a minute to wake
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: retail-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true   # Render creates a random secret
+      - key: APP_ENV
+        value: production
+      # Demo shop with 30 days of sample sales. Set to "false" for a real shop that starts empty.
+      - key: SEED_DEMO
+        value: "true"
+      - key: DEMO_PASSWORD     # password for every demo user (10+ characters), entered in Render
+        sync: false
+      - key: DEMO_PIN          # 6-digit manager override PIN, entered in Render
+        sync: false
+      - key: DEMO_HISTORY_DAYS
+        value: "30"
+      # Used only when SEED_DEMO is "false": the first admin account.
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false

@@ -1,0 +1,8 @@
+/* Most styling lives in the MUI theme (src/theme.tsx). This file only handles printing receipts. */
+html, body, #root { height: 100%; }
+
+@media print {
+  body * { visibility: hidden; }
+  #receipt, #receipt * { visibility: visible; }
+  #receipt { position: absolute; left: 0; top: 0; width: 80mm; border: none !important; color: #000 !important; background: #fff !important; }
+}
